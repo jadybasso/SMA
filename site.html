@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+
+    // Sem IP salvo, volta pro login
+    if (!localStorage.getItem("esp_ip")) {
+      window.location.href = "index.html";
+    }
+  </script>
+  
+</head>
+  <body>
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-marca" aria-hidden="true">
+          </span>
+          <div class="logo-texto">
+            <span class="logo-nome">SMA</span>
+            <span class="logo-sub">Sistema de Monitoramento da Água | ESP32</span>
+          </div>
+        </div>
+
+        <div class="device-status" id="deviceStatus">
+          <span class="signal-dot" id="signalDot" aria-hidden="true"></span>
+          <span class="device-status-text" id="deviceText">Conectando...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Aqui tem as informações do status geral -->
+      <section class="status-hero" id="statusHero" aria-live="polite">
+        <div class="hero-inner">
+          <div class="hero-left">
+            <h1 class="status-value" id="statusValue">Avaliando...</h1>
+            <p class="status-detail" id="statusDetail">Aguardando primeira leitura dos sensores.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard com os 3 cartões -->
+      <section class="dashboard" aria-label="Leituras dos sensores">
+
+        <article class="sensor-card" id="cardPh" data-sensor="ph">
+          <div class="card-head">
+            <h2 class="card-title">pH</h2>
+          </div>
+          <p class="card-value"><span id="phValue">--</span><span class="card-unit">pH</span></p>
+          <p class="card-range">Faixa segura: 6.0 – 9.0</p>
+          <div class="card-gauge" aria-hidden="true">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="phGauge"></div>
+              <div class="gauge-marker" style="left:35%"></div>
+              <div class="gauge-marker" style="left:75%"></div>
+            </div>
+          </div>
+          <span class="card-tag" id="phTag">--</span>
+        </article>
+
+        <article class="sensor-card" id="cardTurbidez" data-sensor="turbidez">
+          <div class="card-head">
+            <h2 class="card-title">Turbidez</h2>
+          </div>
+          <p class="card-value"><span id="turbidezValue">--</span><span class="card-unit">NTU</span></p>
+          <p class="card-range">Limite seguro: &lt; 5 NTU</p>
+          <div class="card-gauge" aria-hidden="true">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="turbidezGauge"></div>
+              <div class="gauge-marker" style="left:50%"></div>
+            </div>
+          </div>
+          <span class="card-tag" id="turbidezTag">--</span>
+        </article>
+
+        <article class="sensor-card" id="cardTds" data-sensor="tds">
+          <div class="card-head">
+            <h2 class="card-title">TDS</h2>
+          </div>
+          <p class="card-value"><span id="tdsValue">--</span><span class="card-unit">mg/L</span></p>
+          <p class="card-range">Limite seguro: &lt; 1000 mg/L</p>
+          <div class="card-gauge" aria-hidden="true">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="tdsGauge"></div>
+              <div class="gauge-marker" style="left:80%"></div>
+            </div>
+          </div>
+          <span class="card-tag" id="tdsTag">--</span>
+        </article>
+
+      </section>
+
+      <!-- Tabela comparativa -->
+      <section class="reference-section" aria-label="Comparativo normativo">
+        <div class="reference-head">
+          <h2>Comparativo com limites normativos</h2>
+          <p>Valores obtidos pela estação ESP32 frente às faixas de referência normativas.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="reference-table">
+            <thead>
+              <tr>
+                <th scope="col">Parâmetro</th>
+                <th scope="col">Valor obtido</th>
+                <th scope="col">Limite normativo</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="param-cell">
+                  <span class="param-name">pH</span>
+                  <span class="param-note">Acidez / alcalinidade</span>
+                </td>
+                <td class="value-cell" id="tablePhValue">--</td>
+                <td class="limit-cell">6.0 a 9.0</td>
+                <td><span class="situation-pill" id="tablePhSituation">--</span></td>
+              </tr>
+              <tr>
+                <td class="param-cell">
+                  <span class="param-name">Turbidez</span>
+                  <span class="param-note">Partículas em suspensão</span>
+                </td>
+                <td class="value-cell" id="tableTurbidezValue">--</td>
+                <td class="limit-cell">Abaixo de 5 NTU</td>
+                <td><span class="situation-pill" id="tableTurbidezSituation">--</span></td>
+              </tr>
+              <tr>
+                <td class="param-cell">
+                  <span class="param-name">TDS</span>
+                  <span class="param-note">Sólidos dissolvidos totais</span>
+                </td>
+                <td class="value-cell" id="tableTdsValue">--</td>
+                <td class="limit-cell">Abaixo de 1000 mg/L</td>
+                <td><span class="situation-pill" id="tableTdsSituation">--</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">Parâmetros de potabilidade baseados na legislação vigente do Ministério da Saúde (Portaria GM/MS nº 888/2021).</p>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p>SMA — Sistema de Monitoramento da Água | Projeto com ESP32</p>
+    </footer>
+
+    <script>
+      // Monta a URL da API a partir do IP definido no login
+      const CONFIG = {
+        API_URL: `http://${localStorage.getItem("esp_ip")}/dados`,
+      };
+    </script>
+    <script src="script.js"></script>
+  </body>
+</html>
